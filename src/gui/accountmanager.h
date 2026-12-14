@@ -43,6 +43,12 @@ public:
     AccountsRestoreResult restore(const bool alsoRestoreLegacySettings = true);
 
     /**
+     * True while restore() is adding the accounts that already exist in the settings.
+     * Lets listeners of accountAdded() tell restored accounts apart from newly added ones.
+     */
+    [[nodiscard]] bool isRestoringAccounts() const;
+
+    /**
      * Add this account in the list of saved accounts.
      * Typically called from the wizard
      */
@@ -149,5 +155,6 @@ private:
     QSet<QString> _additionalBlockedAccountIds;
     bool _forceLegacyImport = false;
     bool _serverCapabilitiesEverLoaded = false;
+    bool _restoringAccounts = false;
 };
 }
