@@ -163,7 +163,12 @@ Systray::Systray()
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
     connect(AccountManager::instance(), &AccountManager::accountAdded,
-        this, [this]{ showTrayPopup(); });
+        this, [this]{
+            // Accounts restored from the settings at startup are not new: don't pop up the tray for them.
+            if (!AccountManager::instance()->isRestoringAccounts()) {
+                showTrayPopup();
+            }
+        });
 #else
     // Since the positioning of the QSystemTrayIcon is borked on non-Windows and non-macOS desktop environments,
     // we hardcode the position of the tray to be in the center when we add a new account from somewhere like
@@ -171,7 +176,14 @@ Systray::Systray()
     // is placed
 
     connect(AccountManager::instance(), &AccountManager::accountAdded,
-        this, [this]{ showTrayPopup(WindowPosition::Center); });
+        this, [this]{
+            // Accounts restored from the settings at startup are not new: don't pop up the tray for them.
+            // Doing so showed a QMenu (which grabs the X11 pointer and keyboard) right before the
+            // main thread blocks in FolderMan::setupFolders(), freezing all desktop input meanwhile.
+            if (!AccountManager::instance()->isRestoringAccounts()) {
+                showTrayPopup(WindowPosition::Center);
+            }
+        });
 #endif
 }
 

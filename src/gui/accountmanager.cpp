@@ -23,6 +23,7 @@
 #endif
 #include "settings/migration.h"
 
+#include <QScopeGuard>
 #include <QSettings>
 #include <QDir>
 #include <QNetworkAccessManager>
@@ -95,6 +96,9 @@ AccountManager *AccountManager::instance()
 
 AccountManager::AccountsRestoreResult AccountManager::restore(const bool alsoRestoreLegacySettings)
 {
+    _restoringAccounts = true;
+    const auto restoringGuard = qScopeGuard([this] { _restoringAccounts = false; });
+
     QStringList skipSettingsKeys;
     backwardMigrationSettingsKeys(&skipSettingsKeys, &skipSettingsKeys);
 
@@ -954,6 +958,11 @@ void AccountManager::shutdown()
         Q_EMIT accountRemoved(acc.data());
         Q_EMIT removeAccountFolders(acc.data());
     }
+}
+
+bool AccountManager::isRestoringAccounts() const
+{
+    return _restoringAccounts;
 }
 
 QList<AccountStatePtr> AccountManager::accounts() const
